@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prime Mailer</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#172033;background:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px}.wrap{max-width:980px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:26px;margin:0} .sub{color:#65718a;font-size:13px;margin-top:5px}
+.pill{background:#e8efff;color:#2454bd;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr);gap:18px}
+.card{background:white;border:1px solid #e4e9f2;border-radius:18px;padding:20px;box-shadow:0 8px 28px #1d35570a}
+h2{font-size:17px;margin:0 0 16px}.field{margin:0 0 14px}label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+input,textarea{width:100%;border:1px solid #d6deeb;border-radius:10px;padding:12px;font:inherit;font-size:14px;outline:none;background:#fff}
+input:focus,textarea:focus{border-color:#5278d6;box-shadow:0 0 0 3px #5278d61a}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+.hint{font-size:11px;color:#748097;margin-top:5px}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 18px;font-weight:750;font-size:14px;cursor:pointer}
+#send{background:#2458d3;color:white;flex:1}#send:disabled{opacity:.55;cursor:not-allowed}
+#reset{background:#edf1f7;color:#263247}
+.notice{display:flex;gap:9px;align-items:flex-start;background:#fff8e8;border:1px solid #f4e2b4;color:#76520d;padding:12px;border-radius:11px;font-size:12px;line-height:1.45;margin-top:14px}
+.consent{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#59657b;line-height:1.45;margin-top:14px}
+.consent input{width:16px;height:16px;margin-top:1px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f6f8fc;border-radius:13px;padding:14px}.stat span{display:block;color:#6c7890;font-size:12px}.stat strong{display:block;font-size:27px;margin-top:5px}
+.progress{height:9px;background:#edf1f7;border-radius:20px;overflow:hidden;margin:16px 0 8px}.bar{height:100%;width:0;background:#2458d3;transition:width .2s}
+.status{font-size:12px;color:#68748b;min-height:18px}.log{margin-top:16px;border-top:1px solid #e9edf4;padding-top:12px}
+.log h3{font-size:13px;margin:0 0 8px}.entries{font:12px/1.6 ui-monospace,monospace;color:#536078;max-height:210px;overflow:auto;white-space:pre-wrap}
+@media(max-width:720px){body{padding:16px 10px}.layout{grid-template-columns:1fr}header{align-items:flex-start}h1{font-size:23px}.card{padding:16px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div><h1>Prime Mailer</h1><div class="sub">Simple email campaign dashboard</div></div><span class="pill">NETLIFY EDITION</span></header>
+<div class="layout">
+<section class="card">
+<h2>Compose campaign</h2>
+<form id="mailer">
+<div class="field"><label for="sender">1. Your email</label><input id="sender" type="email" autocomplete="email" placeholder="you@gmail.com" required></div>
+<div class="field"><label for="appPassword">2. Your email app password</label><input id="appPassword" type="password" autocomplete="off" placeholder="16-character app password" required><div class="hint">Gmail: use an App Password, not your normal Google password.</div></div>
+<div class="field"><label for="targets">3. Target email(s)</label><textarea id="targets" placeholder="person1@example.com&#10;person2@example.com" required></textarea><div class="hint">Enter one address per line or separate with commas. CSV/TXT upload is not used.</div></div>
+<div class="field"><label for="subject">4. Subject</label><input id="subject" maxlength="180" placeholder="Email subject" required></div>
+<div class="field"><label for="body">5. Compose email</label><textarea id="body" maxlength="12000" placeholder="Write your message here..." required></textarea></div>
+<div class="field"><label for="count">6. How many emails to send?</label><input id="count" type="number" min="1" max="25" value="1" required><div class="hint">Maximum 25 recipients per campaign. Count cannot exceed the number of target addresses.</div></div>
+<label class="consent"><input id="consent" type="checkbox" required><span>I confirm every recipient has explicitly agreed to receive these emails. I will respect opt-outs and applicable email laws.</span></label>
+<div class="actions"><button id="send" type="submit">7. Submit / Send</button><button id="reset" type="button">9. Reset</button></div>
+<div class="notice">Security: Your app password is sent only to this Netlify Function for this request and is not saved by this page. Use a dedicated email account and send only to people who opted in.</div>
+</form>
+</section>
+<aside class="card">
+<h2>8. Campaign dashboard</h2>
+<div class="stats">
+<div class="stat"><span>Total selected</span><strong id="total">0</strong></div>
+<div class="stat"><span>Sent</span><strong id="sent">0</strong></div>
+<div class="stat"><span>Failed</span><strong id="failed">0</strong></div>
+<div class="stat"><span>Remaining</span><strong id="remaining">0</strong></div>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="status" id="status" aria-live="polite">Ready. Fill in the campaign details.</div>
+<div class="log"><h3>Activity</h3><div class="entries" id="log">No activity yet.</div></div>
+</aside>
+</div><footer style="text-align:center;color:#7a8498;font-size:12px;padding:20px 8px 4px">Made by <strong>@cyberr_prime</strong></footer></div>
+<script>
+const $=id=>document.getElementById(id);
+let busy=false;
+function addLog(s){const el=$('log');if(el.textContent==='No activity yet.')el.textContent='';el.textContent+=`[${new Date().toLocaleTimeString()}] ${s}\n`;el.scrollTop=el.scrollHeight}
+function stats(total,sent,failed){$('total').textContent=total;$('sent').textContent=sent;$('failed').textContent=failed;$('remaining').textContent=Math.max(0,total-sent-failed);$('bar').style.width=(total?((sent+failed)/total*100):0)+'%'}
+$('mailer').addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return;
+ const sender=$('sender').value.trim(),appPassword=$('appPassword').value.trim();
+ const targets=[...new Set($('targets').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))];
+ const subject=$('subject').value.trim(),body=$('body').value.trim(),count=Number($('count').value);
+ const emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ if(!targets.length||targets.some(x=>!emailRe.test(x))){$('status').textContent='Please check target email addresses.';return}
+ if(!Number.isInteger(count)||count<1||count>25||count>targets.length){$('status').textContent='Count must be 1–25 and no more than target addresses.';return}
+ if(!$('consent').checked){$('status').textContent='Please confirm recipient consent.';return}
+ const selected=targets.slice(0,count);stats(count,0,0);$('log').textContent='';busy=true;$('send').disabled=true;$('status').textContent='Sending...';addLog(`Campaign started for ${count} opted-in recipient(s).`);
+ try{
+  const res=await fetch('/.netlify/functions/send-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sender,appPassword,targets:selected,subject,body})});
+  const data=await res.json().catch(()=>({error:'Server returned an invalid response.'}));
+  if(!res.ok)throw new Error(data.error||`Request failed (${res.status})`);
+  stats(count,data.sent||0,data.failed||0);
+  (data.results||[]).forEach(r=>addLog(`${r.ok?'SENT':'FAILED'} ${r.email}${r.error?' — '+r.error:''}`));
+  $('status').textContent=`Finished: ${data.sent||0} sent, ${data.failed||0} failed.`;
+ }catch(err){$('status').textContent=err.message;addLog('ERROR: '+err.message);stats(count,0,count)}
+ finally{busy=false;$('send').disabled=false}
+});
+$('reset').addEventListener('click',()=>{if(busy)return;$('mailer').reset();stats(0,0,0);$('status').textContent='Form reset. Ready.';$('log').textContent='No activity yet.';$('appPassword').value=''});
+</script></body></html>

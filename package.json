@@ -1,0 +1,9 @@
+{
+  "name": "prime-mailer-clean",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple opt-in email sender for Netlify Functions",
+  "dependencies": {
+    "nodemailer": "^6.10.1"
+  }
+}
