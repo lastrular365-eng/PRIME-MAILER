@@ -10,7 +10,7 @@
 ## Deploy
 1. Upload this project to a GitHub repository.
 2. In Netlify, choose **Add new site → Import an existing project** and connect the repository.
-3. Netlify detects `netlify.toml`; build command can be left blank and publish directory is `public`.
+3. Netlify reads `netlify.toml` and publishes `public/`, which contains `index.html`. It discovers the mail handler in `netlify/functions/`. No build command is needed.
 4. Deploy. No Resend API key, MAIL_FROM, or MAILER_ACCESS_CODE environment variables are needed in this version.
 
 ## Gmail setup
